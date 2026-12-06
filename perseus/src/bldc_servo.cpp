@@ -10,7 +10,7 @@
 #include <time_util.hpp>
 
 using namespace std::chrono_literals;
-
+using namespace sjsu::drivers::time_util;
 namespace sjsu::perseus {
 
 bldc_perseus::bldc_perseus(
@@ -124,8 +124,7 @@ void bldc_perseus::velocity_pid_periodic()
   auto console = resources::console();
   // pid portion
   float error = m_target.velocity - get_velocity_reading();
-  sec curr_time = drivers::time_util::hal_time_duration_to_sec(
-    sjsu::drivers::time_util::get_clock_time(*m_clock));
+  sec curr_time = sjsu::drivers::time_util::get_clock_time_sec(*m_clock);
   sec dt = curr_time - m_pid_prev_velocity_values.prev_timestamp;
   m_pid_prev_velocity_values.integral += error * dt;
   float derivative = (error - m_pid_prev_velocity_values.last_error) / dt;
@@ -159,7 +158,7 @@ void bldc_perseus::position_pid_periodic()
   // pid portion
   float error = m_target.position - get_actual_position();
   sec curr_time = drivers::time_util::hal_time_duration_to_sec(
-    sjsu::drivers::time_util::get_clock_time(*m_clock));
+    get_clock_time_duration(*m_clock));
   sec dt = curr_time - m_pid_prev_position_values.prev_timestamp;
   m_pid_prev_position_values.integral += error * dt;
   float derivative = (error - m_pid_prev_position_values.last_error) / dt;
